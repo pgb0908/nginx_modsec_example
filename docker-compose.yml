@@ -17,6 +17,7 @@ services:
       CLIENT_MAX_BODY_SIZE: "10m"       # ← 기본값 지정
       KEEPALIVE_TIMEOUT: "65"           # ← 기본값 지정
     volumes:
+      #- ./nginx/templates/modsecurity.d/modsecurity.conf.template:/etc/nginx/templates/modsecurity.d/modsecurity.conf.template
       - ./waf/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:/etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf
       - ./waf/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf:/etc/modsecurity.d/owasp-crs/rules/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf
       - /tmp/modsec_audit.log:/var/log/modsec_audit.log

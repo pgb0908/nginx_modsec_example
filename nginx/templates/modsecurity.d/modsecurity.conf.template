@@ -1,0 +1,16 @@
+SecRuleEngine On
+SecRequestBodyAccess On
+
+SecRequestBodyLimit 13107200
+SecRequestBodyNoFilesLimit 131072
+SecRequestBodyLimitAction Reject   # (필요 시 ProcessPartial)
+
+# JSON 본문 파서 (권장)
+SecRule REQUEST_HEADERS:Content-Type "@contains application/json" \
+  "id:10001,phase:1,pass,t:none,ctl:requestBodyProcessor=JSON"
+
+SecAuditEngine RelevantOnly
+SecAuditLog /var/log/modsec_audit.log
+SecAuditLogParts ABIJDEFHZ
+SecAuditLogFormat JSON
+
