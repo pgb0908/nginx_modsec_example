@@ -1,0 +1,33 @@
+# nginx/templates/default.conf.template
+server {
+  listen       8080;
+  server_name  ${SERVER_NAME:-_};
+
+  # ModSecurity + CRS (이미지에 내장된 경로 그대로 사용)
+  modsecurity on;
+  
+  # 정적 파일 루트 (기본 이미지와 호환되는 경로 사용)
+  root /usr/share/nginx/html;
+
+
+  # 헬스체크는 WAF 제외
+  location = /healthz {
+    modsecurity off;
+    add_header Content-Type text/plain;
+    return 200 "ok\n";
+  }
+
+  # Envoy ext_authz가 호출할 엔드포인트 (원하는 경로로 사용)
+  # - 요청에 위반이 없으면 200
+  # - 위반이 있으면 ModSecurity가 선제적으로 403 반환
+  location / {
+    # 정적 파일 핸들러 사용 → ACCESS 단계(=ModSec) 통과 후 콘텐츠 단계 진입
+    # POST/PUT 등에서 정적 핸들러가 405를 내면, 아래 줄로 200/ok.txt로 변환
+    error_page 405 =200 /ok.txt;
+    
+    
+    # 성공시 /ok.txt를, 실패시 405를 내보내는데, 위 error_page가 200으로 바꿔줌
+    try_files /ok.txt =405;
+  }
+}
+

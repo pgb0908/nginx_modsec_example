@@ -1,0 +1,26 @@
+services:
+  waf:
+    user: "0:0"    # ← 추가
+    image: owasp/modsecurity-crs:nginx
+    ports:
+      - "8080:8080"
+    environment:
+      #BACKEND: "http://backend:8081"
+      SERVER_NAME: "waf.local"
+      # (선택) 초반에는 PL1 권장
+      BLOCKING_PARANOIA: "2"     # ← PL2로 상향
+      DETECTION_PARANOIA: "2"
+      ANOMALY_INBOUND: "5"       # (기본 5면 유지, 더 강하게 보려면 3~4)
+      ANOMALY_OUTBOUND: "4"
+      WORKER_CONNECTIONS: "1024"        # ← 기본값 지정
+      CLIENT_BODY_BUFFER_SIZE: "128k"   # ← 기본값 지정
+      CLIENT_MAX_BODY_SIZE: "10m"       # ← 기본값 지정
+      KEEPALIVE_TIMEOUT: "65"           # ← 기본값 지정
+    volumes:
+      - ./waf/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:/etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf
+      - ./waf/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf:/etc/modsecurity.d/owasp-crs/rules/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf
+      - /tmp/modsec_audit.log:/var/log/modsec_audit.log
+      - /tmp/modsec_error.log:/var/log/modsec_error.log
+      - ./nginx/templates/default.conf.template:/etc/nginx/templates/conf.d/default.conf.template
+      - ./static/ok.txt:/usr/share/nginx/html/ok.txt
+
